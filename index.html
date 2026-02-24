@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APP FUTBOLERA</title>
+    <link rel="icon" href="./img/Logo.png" type="image/png">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="./css/estilosFutbol.css">
+</head>
+<body>
+
+    <div class="container py-5">
+        <div class="header-section text-center mb-5">
+            <h1><img src="./img/BChampions.png" alt="Logo Champions League"></i> DATO FUTBOLERO</h1>
+            <p>Busca tu equipo favorito (Real Madrid, Barcelona, Manchester City, etc.)</p>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <form id="frmEquipo" class="input-group mb-3">
+                    <input type="text" id="nombreEquipo" class="form-control" placeholder="Nombre del equipo..." required>
+                    <button class="btn btn-success" type="submit">
+                        <i class="fa-solid fa-magnifying-glass"></i> Buscar
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div id="resultado" class="row mt-5 justify-content-center">
+            </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script>
+        $(function() {
+            $("#frmEquipo").submit(function(e) {
+                e.preventDefault();
+                const equipo = $("#nombreEquipo").val().trim();
+                
+                $("#resultado").html('<div class="spinner-grow text-success" role="status"></div>');
+
+                $.ajax({
+                    // API gratuita de TheSportsDB 
+                    url: `https://www.thesportsdb.com/api/v1/json/3/searchteams.php?t=${equipo}`,
+                    method: 'GET',
+                    success: function(response) {
+                        if (response.teams) {
+                            const t = response.teams[0];
+                            $("#resultado").html(`
+                                <div class="col-md-8">
+                                    <div class="card team-card shadow">
+                                        <div class="row g-0">
+                                            <div class="col-md-4 d-flex align-items-center justify-content-center p-4 bg-light">
+                                                <img src="${t.strBadge}" class="img-fluid badge-img" alt="Escudo">
+                                            </div>
+                                            <div class="col-md-8">
+                                                <div class="card-body">
+                                                    <h2 class="team-title">${t.strTeam}</h2>
+                                                    <p class="text-muted"><strong>Fundación:</strong> ${t.intFormedYear}</p>
+                                                    <p><strong>Estadio:</strong> ${t.strStadium}</p>
+                                                    <p><strong>Ubicación:</strong> ${t.strLocation}</p>
+                                                    <div class="description-box">
+                                                        <p class="small">${t.strDescriptionES || t.strDescriptionEN.substring(0, 300) + '...'}</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `);
+                        } else {
+                            $("#resultado").html('<p class="alert alert-danger">No se encontró el equipo. Intenta con otro nombre.</p>');
+                        }
+                    },
+                    error: function() {
+                        $("#resultado").html('<p class="alert alert-danger">Error al conectar con la base de datos deportiva.</p>');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
